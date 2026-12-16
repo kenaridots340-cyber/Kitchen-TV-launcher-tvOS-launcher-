@@ -1,12 +1,7 @@
-name: Build and attach ZIP + APK
+name: Build and attach ZIP + 2 APKs
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing GitHub Release tag
-        required: true
-        default: Beta1
   push:
     branches: [main]
   release:
@@ -19,10 +14,10 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out current source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.event.release.tag_name || 'Beta1' }}
+          ref: ${{ github.sha }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,8 +30,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
+      - name: Build APK variants
         run: gradle --no-daemon assembleDebug
+
+      - name: Verify both APKs exist
+        run: |
+          test -f app/build/outputs/apk/debug/app-universal-debug.apk
+          test -f app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 
       - name: Package project ZIP
         run: |
@@ -45,12 +45,13 @@ jobs:
             index.html README-ANDROID.md settings.gradle.kts build.gradle.kts \
             gradle.properties app .github/workflows/release-assets.yml
 
-      - name: Attach ZIP and APK to GitHub Release
+      - name: Attach ZIP and both APKs to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}
+          tag_name: ${{ github.event.release.tag_name || 'Beta1' }}
           files: |
             release/kitchen-tv-launcher-tvos-edition.zip
-            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-universal-debug.apk
+            app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
           fail_on_unmatched_files: true
           overwrite_files: true
