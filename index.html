@@ -2,43 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080b25"><title>tvOS-style TV Home</title>
+<meta name="theme-color" content="#080b25"><title>Neon TV · tvOS Home</title>
 <style>
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;background:#080b25;color:#fff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow-x:hidden;background:#090c2a}
-.wall{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 52% 34%,#ffb0c9 0,#a23fba 15%,transparent 35%),radial-gradient(ellipse at 75% 20%,#1b7de0 0,transparent 38%),radial-gradient(ellipse at 18% 35%,#3423a8 0,transparent 40%),linear-gradient(155deg,#090d36 0%,#172d73 45%,#080a24 100%)}
-.wall:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(4,7,28,.16) 48%,#080b25 90%),repeating-linear-gradient(90deg,transparent 0 5.5%,rgba(255,255,255,.07) 5.6% 5.8%,transparent 6% 11%);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%)}
-header{display:flex;align-items:center;justify-content:space-between;padding:28px 4.5vw;font-size:clamp(15px,1.6vw,22px);font-weight:600;text-shadow:0 2px 14px #0008}
-.brand{font-size:25px;letter-spacing:-1.5px}.status{display:flex;gap:18px;align-items:center;background:#1017359c;border:1px solid #ffffff26;border-radius:30px;padding:10px 18px;backdrop-filter:blur(20px)}
-main{width:min(1440px,92vw);margin:auto}.hero{min-height:43vh;display:flex;align-items:center;justify-content:flex-end;padding:2vh 5vw 5vh}
-.hero-copy{width:min(570px,55%);text-align:left}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:#8feaff;font-size:13px;font-weight:700}.hero h1{font-size:clamp(44px,7vw,100px);line-height:.9;letter-spacing:-.065em;margin:16px 0 22px;text-shadow:0 4px 30px #090b38}.hero p{font-size:clamp(15px,1.5vw,20px);color:#e2e7ff;max-width:470px;line-height:1.5}.hero-actions{display:flex;gap:12px;margin-top:24px}.pill{border:0;border-radius:999px;padding:13px 23px;font-weight:700;background:#fff;color:#10152c}.pill.secondary{background:#ffffff24;color:white;backdrop-filter:blur(10px)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 25%,#ff9bc8 0,transparent 25%),radial-gradient(ellipse at 75% 18%,#145ee0 0,transparent 40%),radial-gradient(ellipse at 15% 35%,#5220b8 0,transparent 38%),linear-gradient(150deg,#090d36,#162d76 48%,#080a24)}
+.wall{position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 6%,#ffffff08 6.1% 6.25%,transparent 6.4% 12%),linear-gradient(180deg,transparent 35%,#080b25 90%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 4.5vw;font-size:clamp(15px,1.6vw,22px);font-weight:600;text-shadow:0 2px 14px #0008}
+.brand{font-size:27px;letter-spacing:-1.5px}.status{display:flex;gap:18px;align-items:center;background:#1017359c;border:1px solid #ffffff26;border-radius:30px;padding:10px 18px;backdrop-filter:blur(20px)}
+main{width:min(1440px,92vw);margin:auto;padding-bottom:190px}.hero{min-height:47vh;display:flex;align-items:center;justify-content:flex-end;padding:2vh 5vw 5vh}
+.hero-copy{width:min(570px,55%)}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:#8feaff;font-size:13px;font-weight:700}.hero h1{font-size:clamp(44px,7vw,100px);line-height:.9;letter-spacing:-.065em;margin:16px 0 22px;text-shadow:0 4px 30px #090b38}.hero p{font-size:clamp(15px,1.5vw,20px);color:#e2e7ff;max-width:470px;line-height:1.5}
 .section-title{font-size:19px;font-weight:700;margin:8px 0 18px 1vw;color:#f5f6ff}
-.dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px;padding:0 1vw 30px}
-.tile{aspect-ratio:1.45;border-radius:22px;background:linear-gradient(145deg,#ffffffef,#dce7ffdd);color:#18203d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;box-shadow:0 10px 30px #0004;border:2px solid #ffffff35;transition:transform .18s,box-shadow .18s,outline .18s;cursor:pointer;outline:0}
-.tile .glyph{font-size:clamp(28px,4vw,52px);font-weight:800;line-height:1}.tile .name{font-size:clamp(11px,1.15vw,15px);font-weight:700}
-.tile:nth-child(2){background:linear-gradient(135deg,#39a9ff,#2860d9);color:white}.tile:nth-child(3){background:linear-gradient(135deg,#fff,#e9efff)}.tile:nth-child(4){background:linear-gradient(135deg,#ff5269,#d91445);color:white}.tile:nth-child(5){background:linear-gradient(135deg,#7767ff,#2934b8);color:white}.tile:nth-child(6){background:linear-gradient(135deg,#bfc8d9,#64728c)}
-.tile:focus,.tile:hover{transform:scale(1.09) translateY(-7px);box-shadow:0 18px 42px #0009,0 0 0 4px #fff;z-index:2}
+.dock{position:fixed;z-index:10;left:50%;bottom:22px;transform:translateX(-50%);width:min(1440px,94vw);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding:17px 18px 19px;border-radius:34px;background:linear-gradient(135deg,#ffffff30,#dce8ff1b);border:1px solid #ffffff42;box-shadow:0 18px 65px #0009,inset 0 1px #ffffff55;backdrop-filter:blur(28px) saturate(155%)}
+.tile{aspect-ratio:1.48;min-height:94px;border-radius:22px;background:linear-gradient(145deg,#171a25,#05060c);color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;box-shadow:0 9px 24px #0006;border:2px solid #ffffff25;transition:transform .2s,box-shadow .2s;cursor:pointer;outline:0}
+.tile .glyph{font-size:clamp(31px,4vw,53px);font-weight:800;line-height:1}.tile .name{font-size:clamp(10px,1vw,14px);font-weight:700;text-shadow:0 1px 5px #0008}
+.tile:nth-child(2){background:linear-gradient(145deg,#17b8ff,#2253d8)}.tile:nth-child(3){background:linear-gradient(145deg,#fff,#e5edff);color:#29324b}.tile:nth-child(4){background:linear-gradient(145deg,#ff5269,#d91445)}.tile:nth-child(5){background:linear-gradient(145deg,#7775ff,#3929b9)}.tile:nth-child(6){background:linear-gradient(145deg,#d9e0e9,#68758c);color:#263047}
+.tile:focus,.tile:hover{transform:scale(1.1) translateY(-9px);box-shadow:0 18px 42px #000b,0 0 0 4px #fff,0 0 24px #9ceaff;z-index:2}
 .apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;padding:0 1vw 50px}
 .app{height:78px;border-radius:17px;background:#111a3bd9;border:1px solid #ffffff1c;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:750;font-size:clamp(11px,1.15vw,15px);cursor:pointer;transition:.18s}
-.app:focus,.app:hover{outline:3px solid #fff;transform:scale(1.06);background:#263568}
-.dot{width:17px;height:17px;border-radius:5px;background:linear-gradient(135deg,#ff4c9a,#5ce4ff)}
+.app:focus,.app:hover{outline:3px solid #fff;transform:scale(1.06);background:#263568}.dot{width:17px;height:17px;border-radius:5px;background:linear-gradient(135deg,#ff4c9a,#5ce4ff)}
 footer{padding:0 5vw 26px;color:#aeb9e0;font-size:12px}
-@media(max-width:760px){header{padding:18px 4vw}.hero{min-height:38vh;padding:4vh 3vw}.hero-copy{width:100%}.hero h1{font-size:54px}.dock,.apps{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{border-radius:16px}.app{height:60px}.status{gap:9px;padding:8px 12px}}
+@media(max-width:760px){header{padding:18px 4vw}.hero{min-height:42vh;padding:4vh 3vw}.hero-copy{width:100%}.hero h1{font-size:54px}.dock{width:96vw;bottom:10px;gap:7px;padding:10px;border-radius:23px}.tile{min-height:68px;border-radius:14px;aspect-ratio:1.1;gap:4px}.tile .glyph{font-size:30px}.tile .name{font-size:9px}.apps{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.app{height:60px}main{padding-bottom:130px}.status{gap:9px;padding:8px 12px}}
 </style></head>
 <body><div class="wall"></div>
 <header><div class="brand"> tv</div><div class="status"><span id="clock">--:--</span><span>◉ Wi‑Fi</span><span>●</span></div></header>
-<main><section class="hero"><div class="hero-copy"><div class="eyebrow">Your entertainment hub</div><h1>GOOD<br>THINGS<br>AHEAD.</h1><p>Movies, shows, music and more — all in one place. Choose an app to get started.</p><div class="hero-actions"><button class="pill" onclick="document.querySelector('#apps .app').focus()">▶ Explore apps</button><button class="pill secondary" onclick="document.querySelector('#featured').scrollIntoView({behavior:'smooth'})">More info</button></div></div></section>
-<section id="featured"><div class="section-title">Featured</div><div class="dock">
+<main><section class="hero"><div class="hero-copy"><div class="eyebrow">Your entertainment hub</div><h1>GOOD<br>THINGS<br>AHEAD.</h1><p>Movies, shows, music and more — all in one place. Choose an app to get started.</p></div></section>
+<section><div class="section-title">Your apps</div><div class="apps" id="apps">
+<div class="app" tabindex="0" onclick="selectApp('Prime Video')"><span class="dot"></span>prime video</div><div class="app" tabindex="0" onclick="selectApp('Netflix')"><span class="dot"></span>NETFLIX</div><div class="app" tabindex="0" onclick="selectApp('Disney+')"><span class="dot"></span>Disney+</div><div class="app" tabindex="0" onclick="selectApp('YouTube')"><span class="dot"></span>YouTube</div><div class="app" tabindex="0" onclick="selectApp('Hulu')"><span class="dot"></span>hulu</div><div class="app" tabindex="0" onclick="selectApp('Max')"><span class="dot"></span>max</div><div class="app" tabindex="0" onclick="selectApp('Peacock')"><span class="dot"></span>peacock</div><div class="app" tabindex="0" onclick="selectApp('Paramount+')"><span class="dot"></span>Paramount+</div><div class="app" tabindex="0" onclick="selectApp('Plex')"><span class="dot"></span>Plex</div><div class="app" tabindex="0" onclick="selectApp('Browser')"><span class="dot"></span>Browser</div><div class="app" tabindex="0" onclick="selectApp('Screensaver')"><span class="dot"></span>Screensaver</div><div class="app" tabindex="0" onclick="selectApp('News')"><span class="dot"></span>News</div>
+</div></section></main>
+<nav class="dock" aria-label="tvOS dock">
 <div class="tile" tabindex="0" role="button" onclick="selectApp('Apple TV')"><div class="glyph">tv</div><div class="name">Apple TV</div></div>
 <div class="tile" tabindex="0" role="button" onclick="selectApp('App Store')"><div class="glyph">A</div><div class="name">App Store</div></div>
 <div class="tile" tabindex="0" role="button" onclick="selectApp('Photos')"><div class="glyph">✿</div><div class="name">Photos</div></div>
 <div class="tile" tabindex="0" role="button" onclick="selectApp('Music')"><div class="glyph">♫</div><div class="name">Music</div></div>
 <div class="tile" tabindex="0" role="button" onclick="selectApp('TV')"><div class="glyph">▣</div><div class="name">TV</div></div>
 <div class="tile" tabindex="0" role="button" onclick="selectApp('Settings')"><div class="glyph">⚙</div><div class="name">Settings</div></div>
-</div></section>
-<section><div class="section-title">Your apps</div><div class="apps" id="apps">
-<div class="app" tabindex="0" onclick="selectApp('Prime Video')"><span class="dot"></span>prime video</div><div class="app" tabindex="0" onclick="selectApp('Netflix')"><span class="dot"></span>NETFLIX</div><div class="app" tabindex="0" onclick="selectApp('Disney+')"><span class="dot"></span>Disney+</div><div class="app" tabindex="0" onclick="selectApp('YouTube')"><span class="dot"></span>YouTube</div><div class="app" tabindex="0" onclick="selectApp('Hulu')"><span class="dot"></span>hulu</div><div class="app" tabindex="0" onclick="selectApp('Max')"><span class="dot"></span>max</div><div class="app" tabindex="0" onclick="selectApp('Peacock')"><span class="dot"></span>peacock</div><div class="app" tabindex="0" onclick="selectApp('Paramount+')"><span class="dot"></span>Paramount+</div><div class="app" tabindex="0" onclick="selectApp('Plex')"><span class="dot"></span>Plex</div><div class="app" tabindex="0" onclick="selectApp('Browser')"><span class="dot"></span>Browser</div><div class="app" tabindex="0" onclick="selectApp('Screensaver')"><span class="dot"></span>Screensaver</div><div class="app" tabindex="0" onclick="selectApp('News')"><span class="dot"></span>News</div>
-</div></section></main><footer>tvOS-inspired home screen concept · Use Tab / arrow keys to navigate</footer>
+</nav>
+<footer>Neon TV · tvOS-inspired home screen · Navigate with your remote or keyboard</footer>
 <script>
 function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat([], {hour:'numeric',minute:'2-digit'}).format(new Date())}tick();setInterval(tick,30000);
 function selectApp(name){document.querySelector('.eyebrow').textContent='Selected app';document.querySelector('.hero h1').textContent=name.toUpperCase();document.querySelector('.hero p').textContent=name+' is selected. Connect an app destination to launch it.'}
