@@ -20,11 +20,11 @@ class MainActivity : Activity() {
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
-        webView.settings.allowFileAccess = false
+        webView.settings.allowFileAccess = true
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
         setContentView(webView)
-        webView.loadUrl("https://kenaridots340-cyber.github.io/Kitchen-TV-launcher-tvOS-launcher-/")
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
