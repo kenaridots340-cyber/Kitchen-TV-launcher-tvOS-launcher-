@@ -7,6 +7,8 @@ on:
         description: Existing GitHub Release tag
         required: true
         default: Beta1
+  push:
+    branches: [main]
   release:
     types: [published]
 
@@ -20,7 +22,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}
+          ref: ${{ github.event.inputs.tag || github.event.release.tag_name || 'Beta1' }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
