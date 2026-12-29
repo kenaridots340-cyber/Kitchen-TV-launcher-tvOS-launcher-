@@ -1,0 +1,63 @@
+name: Build Kitchen TV Launcher 27.2
+
+on:
+  push:
+    branches: [tvos-27.2-release]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APKs
+        run: gradle --no-daemon assembleDebug
+
+      - name: Verify APK outputs
+        run: |
+          test -s app/build/outputs/apk/debug/app-universal-debug.apk
+          test -s app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          ls -lh app/build/outputs/apk/debug/*.apk
+
+      - name: Package source ZIP
+        run: |
+          zip -qr Kitchen-TV-tvOS-27.2-Source.zip \
+            README-ANDROID.md settings.gradle.kts build.gradle.kts \
+            gradle.properties app .github/workflows/build-27.2.yml
+
+      - name: Publish prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tvos-27.2
+          name: Kitchen TV Launcher 27.2
+          prerelease: true
+          body: |
+            tvOS 27.2-inspired Android launcher for Fire TV.
+            This is not Apple tvOS firmware. APKs are debug-signed test builds.
+          files: |
+            app/build/outputs/apk/debug/app-universal-debug.apk
+            app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+            Kitchen-TV-tvOS-27.2-Source.zip
+          fail_on_unmatched_files: true
