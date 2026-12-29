@@ -10,6 +10,8 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -20,7 +22,6 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility =
             (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
              View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
-
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -42,27 +43,30 @@ class MainActivity : Activity() {
 
     inner class LauncherBridge {
         @JavascriptInterface
+        fun getInstalledApps(): String {
+            val result = JSONArray()
+            val intent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+            val activities = packageManager.queryIntentActivities(intent, 0)
+            activities.forEach { info ->
+                val pkg = info.activityInfo.packageName
+                if (pkg != packageName) {
+                    val item = JSONObject()
+                    item.put("label", info.loadLabel(packageManager).toString())
+                    item.put("packageName", pkg)
+                    result.put(item)
+                }
+            }
+            return result.toString()
+        }
+
+        @JavascriptInterface
         fun launchPackage(packageName: String) {
             runOnUiThread {
                 try {
                     val intent = packageManager.getLaunchIntentForPackage(packageName)
-                    if (intent != null) {
-                        startActivity(intent)
-                    } else {
-                        // Use the package's Play Store/Appstore page only when installed app is absent.
-                        val marketIntent = Intent(Intent.ACTION_VIEW,
-                            Uri.parse("market://details?id=$packageName"))
-                        marketIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        try {
-                            startActivity(marketIntent)
-                        } catch (_: Exception) {
-                            val webIntent = Intent(Intent.ACTION_VIEW,
-                                Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))
-                            startActivity(webIntent)
-                        }
-                    }
+                    if (intent != null) startActivity(intent)
                 } catch (_: Exception) {
-                    // Unsupported or restricted packages leave the launcher visible.
+                    // Keep the launcher visible if the app cannot be opened.
                 }
             }
         }
@@ -74,6 +78,8 @@ class MainActivity : Activity() {
                 webView.goBack()
                 return true
             }
+            webView.evaluateJavascript("closePicker()", null)
+            return true
         }
         return super.onKeyDown(keyCode, event)
     }
