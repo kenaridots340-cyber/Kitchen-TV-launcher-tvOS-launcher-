@@ -23,17 +23,17 @@ class MainActivity : Activity() {
             (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
              View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
         webView = WebView(this)
+        webView.isFocusable = true
+        webView.isFocusableInTouchMode = true
+        webView.requestFocus()
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
         webView.addJavascriptInterface(LauncherBridge(), "KitchenLauncher")
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                if (url.startsWith("https://") || url.startsWith("http://")) {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                    return true
-                }
-                return false
+                openExternal(url)
+                return true
             }
         }
         webView.webChromeClient = WebChromeClient()
@@ -41,21 +41,29 @@ class MainActivity : Activity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    private fun openExternal(value: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(value))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } catch (_: Exception) { }
+    }
+
     inner class LauncherBridge {
         @JavascriptInterface
         fun getInstalledApps(): String {
             val result = JSONArray()
             val intent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
-            val activities = packageManager.queryIntentActivities(intent, 0)
-            activities.forEach { info ->
-                val pkg = info.activityInfo.packageName
-                if (pkg != packageName) {
+            packageManager.queryIntentActivities(intent, 0)
+                .filter { it.activityInfo.packageName != packageName }
+                .distinctBy { it.activityInfo.packageName }
+                .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
+                .forEach { info ->
                     val item = JSONObject()
                     item.put("label", info.loadLabel(packageManager).toString())
-                    item.put("packageName", pkg)
+                    item.put("packageName", info.activityInfo.packageName)
                     result.put(item)
                 }
-            }
             return result.toString()
         }
 
@@ -63,23 +71,32 @@ class MainActivity : Activity() {
         fun launchPackage(packageName: String) {
             runOnUiThread {
                 try {
-                    val intent = packageManager.getLaunchIntentForPackage(packageName)
-                    if (intent != null) startActivity(intent)
-                } catch (_: Exception) {
-                    // Keep the launcher visible if the app cannot be opened.
-                }
+                    packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+                } catch (_: Exception) { }
             }
+        }
+
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            runOnUiThread { openExternal(url) }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) {
+            webView.postDelayed({
+                webView.evaluateJavascript("if(window.refreshInstalledApps){refreshInstalledApps();}", null)
+            }, 500)
         }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (::webView.isInitialized && webView.canGoBack()) {
-                webView.goBack()
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript("if(document.getElementById('modal').classList.contains('open'))closeApps();else window.KitchenLauncher&&window.KitchenLauncher.openUrl('about:blank')", null)
                 return true
             }
-            webView.evaluateJavascript("closePicker()", null)
-            return true
         }
         return super.onKeyDown(keyCode, event)
     }
