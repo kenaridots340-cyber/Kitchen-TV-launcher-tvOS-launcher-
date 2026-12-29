@@ -21,6 +21,8 @@ import java.io.ByteArrayOutputStream
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val wallpaperRequest = 4102
+    private val customIconRequest = 4103
+    private var pendingIconPackage: String? = null
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -116,41 +118,54 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun chooseWallpaper() {
-            runOnUiThread {
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                }
-                try { startActivityForResult(intent, wallpaperRequest) } catch (_: Exception) { }
+            runOnUiThread { openImagePicker(wallpaperRequest) }
+        }
+
+        @JavascriptInterface
+        fun chooseCustomIcon(packageName: String) {
+            pendingIconPackage = packageName
+            runOnUiThread { openImagePicker(customIconRequest) }
+        }
+
+        private fun openImagePicker(requestCode: Int) {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "image/*"
             }
+            try { startActivityForResult(intent, requestCode) } catch (_: Exception) { }
         }
     }
 
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == wallpaperRequest && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
+        if ((requestCode != wallpaperRequest && requestCode != customIconRequest) || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+        Thread {
             try {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: Exception) { }
-            Thread {
-                try {
-                    val input = contentResolver.openInputStream(uri) ?: return@Thread
-                    val bitmap = android.graphics.BitmapFactory.decodeStream(input)
-                    input.close()
-                    val scaled = Bitmap.createScaledBitmap(bitmap, 1920, (bitmap.height * 1920f / bitmap.width).toInt().coerceAtMost(1080), true)
-                    val out = ByteArrayOutputStream()
-                    scaled.compress(Bitmap.CompressFormat.JPEG, 82, out)
-                    bitmap.recycle()
-                    scaled.recycle()
-                    val encoded = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-                    runOnUiThread {
+                val input = contentResolver.openInputStream(uri) ?: return@Thread
+                val bitmap = android.graphics.BitmapFactory.decodeStream(input)
+                input.close()
+                val maxSize = if (requestCode == customIconRequest) 256 else 1920
+                val ratio = minOf(1f, maxSize.toFloat() / maxOf(bitmap.width, bitmap.height))
+                val scaled = Bitmap.createScaledBitmap(bitmap, (bitmap.width * ratio).toInt().coerceAtLeast(1), (bitmap.height * ratio).toInt().coerceAtLeast(1), true)
+                val out = ByteArrayOutputStream()
+                scaled.compress(if (requestCode == customIconRequest) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 88, out)
+                bitmap.recycle()
+                scaled.recycle()
+                val encoded = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                runOnUiThread {
+                    if (requestCode == wallpaperRequest) {
                         webView.evaluateJavascript("setWallpaper('data:image/jpeg;base64,$encoded')", null)
+                    } else {
+                        val pkg = pendingIconPackage ?: return@runOnUiThread
+                        pendingIconPackage = null
+                        webView.evaluateJavascript("setCustomIcon(${JSONObject.quote(pkg)},'data:image/png;base64,$encoded')", null)
                     }
-                } catch (_: Exception) { }
-            }.start()
-        }
+                }
+            } catch (_: Exception) { }
+        }.start()
     }
 
     override fun onResume() {
