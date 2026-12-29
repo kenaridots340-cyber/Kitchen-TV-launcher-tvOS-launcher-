@@ -1,16 +1,32 @@
-# Kitchen TV Launcher — tvOS Edition
+# Kitchen TV Launcher — tvOS 27.2-style Android edition
 
-This is the Kitchen TV launcher project. The Android app wraps its own local tvOS-inspired interface in WebView. It is maintained separately from the Kids Zone project.
+This is an independent Android/Fire TV launcher inspired by the tvOS 27.2 interface. It is **not Apple's tvOS firmware**, does not contain Apple proprietary operating-system components, and does not replace Fire OS.
 
-## Interface
-The home screen has seven remote-friendly sections: Favorites, Streaming Apps, Live TV & Channels, Kids & Family, Games & Apps, Continue Watching, and Recently Added. It uses a dark blue/purple neon palette and a custom tvOS-style launcher icon.
+## Target television
+Designed for a 1920 × 1080 (1080p) Insignia Fire TV. The interface is responsive and runs at the display's actual output resolution.
+
+## Version
+- Android app version: 27.2
+- Version code: 2702
+- Package: com.kenari.kitchentvlauncher
+- Minimum Android API: 23
+- No ADB dependency.
+
+## Remote support
+The Android host maps D-pad Left/Right/Up/Down to focused tile navigation, D-pad Center/Enter to select, and Back to dismiss the app picker. The launcher can enumerate installed launchable applications and launch their package activities. TV power, volume, input switching, and system Home behavior remain controlled by Fire OS and the physical remote; third-party apps cannot guarantee overriding those system functions.
+
+## Assets
+The source repository's existing five visual assets are retained. No asset files are overwritten by this version branch.
 
 ## Build
-The GitHub Actions workflow **Build and attach ZIP + 2 APKs** builds a universal debug APK, an ARM64 debug APK, and a source ZIP. It attaches the outputs to the GitHub Release tagged `Beta1`.
+GitHub Actions runs `assembleDebug` and publishes universal and ARM64 APKs plus a source ZIP as a prerelease. These are debug-signed test APKs, not production-signed builds. A production signing key must be stored as protected GitHub Actions secrets and configured before distributing a signed release.
 
-The APKs are debug-signed test builds for local testing, not production-signed packages.
+## Build locally
+Use JDK 17, Android SDK platform 35, and Gradle 8.9:
+```bash
+gradle --no-daemon assembleDebug
+```
 
-## Fire TV notes
-The Android package declares HOME and Leanback launcher intents. Fire OS may still keep the stock launcher as the system default, and some Fire TV models or firmware may restrict third-party home-screen replacement. Installing this APK does not root, jailbreak, or replace Fire OS.
-
-The Android app loads the bundled local `app/src/main/assets/index.html`; it does not need GitHub Pages to display the launcher. Most app tiles are visual shortcuts in this interface; a tile does not automatically install or launch a service unless a package or app destination is wired into the project.
+APK outputs:
+- `app/build/outputs/apk/debug/app-universal-debug.apk`
+- `app/build/outputs/apk/debug/app-arm64-v8a-debug.apk`
