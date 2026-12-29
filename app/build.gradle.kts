@@ -11,8 +11,8 @@ android {
         applicationId = "com.kenari.kitchentvlauncher"
         minSdk = 23
         targetSdk = 28
-        versionCode = 1
-        versionName = "1.0-beta1"
+        versionCode = 2702
+        versionName = "27.2"
     }
 
     compileOptions {
@@ -34,8 +34,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            versionNameSuffix = "-test"
+        }
         release {
             isMinifyEnabled = false
+            // For a distributable release, configure signing from protected GitHub secrets.
         }
     }
 }
