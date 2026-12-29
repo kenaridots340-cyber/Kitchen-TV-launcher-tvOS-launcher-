@@ -16,8 +16,6 @@ jobs:
     steps:
       - name: Check out current source
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
