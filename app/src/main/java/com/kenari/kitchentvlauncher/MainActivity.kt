@@ -68,12 +68,19 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun launchPackage(packageName: String) {
-            runOnUiThread {
-                try {
-                    packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
-                } catch (_: Exception) { }
+        fun launchPackage(packageName: String): Boolean {
+            val candidates = if (packageName == "com.amazon.firetv.youtube" ||
+                packageName == "com.google.android.youtube.tv") {
+                listOf("com.amazon.firetv.youtube", "com.google.android.youtube.tv", "com.google.android.youtube")
+            } else listOf(packageName)
+            for (candidate in candidates) {
+                val intent = packageManager.getLaunchIntentForPackage(candidate) ?: continue
+                runOnUiThread {
+                    try { startActivity(intent) } catch (_: Exception) { }
+                }
+                return true
             }
+            return false
         }
 
         @JavascriptInterface
