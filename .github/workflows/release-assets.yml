@@ -56,7 +56,7 @@ jobs:
       - name: Package source ZIP
         working-directory: ${{ env.SRC_DIR }}
         run: |
-          zip -qr ../Kitchen-TV-tvOS-Launcher-Source.zip \
+          zip -qr "$GITHUB_WORKSPACE/Kitchen-TV-tvOS-Launcher-Source.zip" \
             index.html README-ANDROID.md settings.gradle.kts build.gradle.kts \
             gradle.properties app .github/workflows/release-assets.yml
 
@@ -72,7 +72,7 @@ jobs:
           files: |
             ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/app-universal-debug.apk
             ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
-            Kitchen-TV-tvOS-Launcher-Source.zip
+            ${{ github.workspace }}/Kitchen-TV-tvOS-Launcher-Source.zip
           fail_on_unmatched_files: true
 
       - name: Upload workflow artifact
