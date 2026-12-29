@@ -1,4 +1,4 @@
-name: Build Kitchen TV tvOS Launcher APKs and ZIP
+name: Build and Publish Kitchen TV tvOS Launcher
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -60,7 +60,22 @@ jobs:
             index.html README-ANDROID.md settings.gradle.kts build.gradle.kts \
             gradle.properties app .github/workflows/release-assets.yml
 
-      - name: Upload APKs and source ZIP
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kitchen-tv-launcher-build-${{ github.run_number }}
+          name: Kitchen TV Launcher Build ${{ github.run_number }}
+          body: |
+            Automated build of the Kitchen TV tvOS-style Android launcher.
+
+            Includes a universal APK, an ARM64 APK, and the source ZIP.
+          files: |
+            ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/app-universal-debug.apk
+            ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+            Kitchen-TV-tvOS-Launcher-Source.zip
+          fail_on_unmatched_files: true
+
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: kitchen-tv-tvos-launcher-apks-and-source
