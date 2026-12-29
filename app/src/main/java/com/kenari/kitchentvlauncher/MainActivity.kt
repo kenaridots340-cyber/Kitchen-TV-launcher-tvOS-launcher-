@@ -92,11 +92,24 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (::webView.isInitialized) {
-                webView.evaluateJavascript("if(document.getElementById('modal').classList.contains('open'))closeApps();else window.KitchenLauncher&&window.KitchenLauncher.openUrl('about:blank')", null)
-                return true
-            }
+        if (!::webView.isInitialized) return super.onKeyDown(keyCode, event)
+        val jsKey = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> "ArrowLeft"
+            KeyEvent.KEYCODE_DPAD_RIGHT -> "ArrowRight"
+            KeyEvent.KEYCODE_DPAD_UP -> "ArrowUp"
+            KeyEvent.KEYCODE_DPAD_DOWN -> "ArrowDown"
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> "Enter"
+            KeyEvent.KEYCODE_BACK -> "Escape"
+            else -> null
+        }
+        if (jsKey != null) {
+            val escaped = JSONObject.quote(jsKey)
+            webView.evaluateJavascript(
+                "document.dispatchEvent(new KeyboardEvent('keydown',{key:$escaped,bubbles:true,cancelable:true}));",
+                null
+            )
+            if (keyCode == KeyEvent.KEYCODE_BACK) return true
+            return true
         }
         return super.onKeyDown(keyCode, event)
     }
